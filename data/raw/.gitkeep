@@ -1,0 +1,3 @@
+# This file keeps the data/raw/ folder tracked by Git.
+# Actual data files are excluded via .gitignore (too large).
+# Run python src/step1_download_datasets.py to populate this folder.

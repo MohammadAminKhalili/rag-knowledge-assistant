@@ -1,0 +1,42 @@
+# ══════════════════════════════════════════════════════════════════════════
+# RAG Project — Python Dependencies
+# ══════════════════════════════════════════════════════════════════════════
+# Install all:   pip install -r requirements.txt
+# Install core:  pip install -r requirements.txt --no-deps  (faster, no extras)
+#
+# Python >= 3.10 required  (3.11 or 3.12 recommended)
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── Step 1: Data ingestion ─────────────────────────────────────────────────
+datasets>=2.14.0              # HuggingFace datasets library
+huggingface_hub>=0.20.0       # Hub connectivity & caching
+
+# ── Step 2: Preprocessing ─────────────────────────────────────────────────
+# (uses Python standard library only — no extra installs)
+
+# ── Step 3: Embeddings & Vector Store ─────────────────────────────────────
+sentence-transformers>=2.6.0  # Neural text embeddings (all-MiniLM-L6-v2)
+chromadb>=0.5.0               # Persistent vector database
+numpy>=1.24.0                 # Dense vector math & TF-IDF fallback
+
+# ── Step 4: Retrieval ─────────────────────────────────────────────────────
+rank-bm25>=0.2.2              # BM25 sparse retrieval index
+
+# ── Step 5: LLM Generation ────────────────────────────────────────────────
+anthropic>=0.25.0             # Claude API (optional — set ANTHROPIC_API_KEY)
+# ollama is accessed via HTTP — no Python package needed
+
+# ── Step 6: Chatbot UI ────────────────────────────────────────────────────
+gradio>=4.20.0                # Browser-based chat interface
+
+# ── Optional: Reranking (Step 4 Strategy E) ───────────────────────────────
+# sentence-transformers already installed above — enables CrossEncoder
+# To activate: set rerank_enabled=True in step4_retriever.py CONFIG
+
+# ── Optional: Better PDF/DOCX ingestion ───────────────────────────────────
+# pypdf>=3.0.0               # PDF parsing
+# python-docx>=1.0.0         # DOCX parsing
+# beautifulsoup4>=4.12.0     # HTML/web scraping
+
+# ── Development & testing ─────────────────────────────────────────────────
+pytest>=7.4.0

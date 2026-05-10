@@ -1,0 +1,93 @@
+# ══════════════════════════════════════════════════════════════════════════
+# RAG Project — Central Configuration
+# ══════════════════════════════════════════════════════════════════════════
+# All pipeline parameters in one place.
+# Override any value by setting environment variables or passing --config.
+
+project:
+  name: "RAG Knowledge Assistant"
+  version: "1.0.0"
+  description: "Multi-domain Retrieval-Augmented Generation system"
+  domains:
+    - Science
+    - Medicine
+    - Finance
+    - Law
+    - Philosophy
+
+# ── Data ──────────────────────────────────────────────────────────────────
+data:
+  raw_dir:       "data/raw"
+  processed_dir: "data/processed"
+  vector_dir:    "data/vector_store"
+  target_snippets_per_domain: 1000
+
+  # HuggingFace dataset IDs (used by step1 when internet is available)
+  huggingface_datasets:
+    science:  "lucadiliello/wiki_snippets_small"
+    finance:  "BeIR/fiqa"
+    medical:  "qiaojin/PubMedQA"
+    legal:    "coastalcph/lex_glue"
+    # philosophy: generated locally (no free HF dataset available)
+
+# ── Preprocessing (Step 2) ────────────────────────────────────────────────
+preprocessing:
+  chunk_size_words:    120
+  chunk_overlap_words:  20
+  min_chunk_words:      30
+  max_chunk_words:     300
+  min_alpha_ratio:     0.60
+  max_digit_ratio:     0.30
+  min_unique_words:    10
+  dedup_enabled:       true
+
+# ── Embeddings (Step 3) ───────────────────────────────────────────────────
+embeddings:
+  # Tier 1 (neural, best quality — requires sentence-transformers)
+  model: "sentence-transformers/all-MiniLM-L6-v2"
+  # Alternatives:
+  # model: "sentence-transformers/all-mpnet-base-v2"      # slower, higher quality
+  # model: "sentence-transformers/paraphrase-MiniLM-L3-v2" # fastest
+  embedding_dim: 384
+  batch_size: 256
+  normalize: true
+
+  # Tier 2 fallback (TF-IDF + SVD, pure numpy, no ML libs)
+  tfidf_vocab_size: 10000
+  tfidf_svd_dim:     128
+
+# ── Vector Store (Step 3) ─────────────────────────────────────────────────
+vector_store:
+  provider:         "chromadb"           # chromadb | faiss | qdrant
+  collection_name:  "rag_knowledge_base"
+  distance_metric:  "cosine"             # cosine | l2 | ip
+
+# ── Retrieval (Step 4) ────────────────────────────────────────────────────
+retrieval:
+  strategy:     "hybrid"     # dense | bm25 | hybrid
+  top_k_dense:   20          # candidates from vector search
+  top_k_bm25:    20          # candidates from BM25
+  top_k_final:    5          # results returned to LLM
+  rrf_k:         60          # Reciprocal Rank Fusion constant
+  rerank_enabled: false      # set true to enable cross-encoder reranking
+  rerank_model:  "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+# ── LLM Generation (Step 5) ───────────────────────────────────────────────
+llm:
+  provider:    "auto"        # auto | claude | ollama | mock
+  # Claude
+  claude_model: "claude-sonnet-4-6"
+  # claude_model: "claude-haiku-4-5"     # faster, cheaper
+  # claude_model: "claude-opus-4-6"      # most powerful
+  # Ollama
+  ollama_model: "llama3.2"
+  ollama_url:   "http://localhost:11434"
+  # Generation
+  max_tokens:   1024
+  temperature:  0.1
+
+# ── Chatbot UI (Step 6) ───────────────────────────────────────────────────
+chatbot:
+  port:  7860
+  share: false               # set true for public Gradio link
+  theme: "soft"
